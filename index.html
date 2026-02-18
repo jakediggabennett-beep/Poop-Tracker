@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Poo Habit Tracker</title>
+  <style>
+    :root{
+      --bg:#0b0f14; --card:#121824; --muted:#9aa7b5; --text:#e9f0f7;
+      --accent:#5eead4; --danger:#fb7185; --warn:#fbbf24; --ok:#34d399;
+      --border:#243044;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#070a0f,#0b0f14);color:var(--text)}
+    header{padding:18px 16px 10px;position:sticky;top:0;background:rgba(11,15,20,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);z-index:5}
+    h1{margin:0;font-size:18px;letter-spacing:.2px}
+    .sub{margin:6px 0 0;color:var(--muted);font-size:12px}
+    main{padding:16px;max-width:980px;margin:0 auto}
+    .grid{display:grid;gap:12px}
+    @media (min-width:900px){.grid{grid-template-columns: 420px 1fr}}
+    .card{background:rgba(18,24,36,.85);border:1px solid var(--border);border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card h2{margin:0 0 10px;font-size:14px;color:#cfe2f3;font-weight:650}
+    label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+    input,select,textarea,button{
+      width:100%; border-radius:12px; border:1px solid var(--border); background:#0d1320;
+      color:var(--text); padding:10px 12px; font-size:14px; outline:none;
+    }
+    textarea{min-height:70px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .pillrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+    .pill{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--border);border-radius:999px;background:#0d1320}
+    .pill input{width:auto}
+    .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    button{cursor:pointer;font-weight:650}
+    .primary{background:linear-gradient(135deg,#14b8a6,#5eead4);color:#031014;border:none}
+    .ghost{background:transparent}
+    .danger{background:rgba(251,113,133,.12);border-color:rgba(251,113,133,.35);color:#ffd4dc}
+    .small{font-size:12px;color:var(--muted);line-height:1.4}
+    .statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    @media(min-width:520px){.statgrid{grid-template-columns:repeat(4,1fr)}}
+    .stat{background:#0d1320;border:1px solid var(--border);border-radius:14px;padding:10px}
+    .stat .k{font-size:11px;color:var(--muted)}
+    .stat .v{font-size:16px;font-weight:750;margin-top:4px}
+    .tabs{display:flex;gap:8px;margin:10px 0 0}
+    .tab{flex:1;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--border);background:#0d1320;color:var(--muted);font-weight:650}
+    .tab.active{background:rgba(94,234,212,.12);color:#d7fff8;border-color:rgba(94,234,212,.35)}
+    .list{margin-top:12px;display:grid;gap:10px}
+    .item{border:1px solid var(--border);border-radius:14px;background:#0d1320;padding:10px}
+    .itemtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .meta{font-size:12px;color:var(--muted)}
+    .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .badge{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid var(--border);color:#cfe2f3}
+    .badge.ok{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.12)}
+    .badge.warn{border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.12)}
+    .badge.danger{border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.12)}
+    .muted{color:var(--muted)}
+    .right{display:flex;gap:8px;align-items:center}
+    .iconbtn{width:auto;padding:8px 10px;border-radius:10px}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px}
+    .day{border:1px solid var(--border);border-radius:12px;background:#0d1320;padding:8px;min-height:76px}
+    .day .d{font-size:11px;color:var(--muted)}
+    .dotrow{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+    .dot{width:8px;height:8px;border-radius:999px;background:#334155}
+    .dot.ok{background:var(--ok)}
+    .dot.warn{background:var(--warn)}
+    .dot.danger{background:var(--danger)}
+    footer{padding:14px 16px;color:var(--muted);font-size:12px;max-width:980px;margin:0 auto}
+    a{color:#7dd3fc}
+  </style>
+</head>
+<body>
+<header>
+  <h1>💩 Poo Habit Tracker</h1>
+  <div class="sub">Private, local-only. Logs stay on this device (localStorage).</div>
+</header>
+
+<main class="grid">
+  <section class="card">
+    <h2>Log a poo</h2>
+
+    <div class="row">
+      <div>
+        <label>Date</label>
+        <input id="date" type="date">
+      </div>
+      <div>
+        <label>Time</label>
+        <input id="time" type="time">
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Bristol type (1–7)</label>
+        <select id="bristol">
+          <option value="1">1 — hard lumps</option>
+          <option value="2">2 — lumpy sausage</option>
+          <option value="3">3 — cracks on surface</option>
+          <option value="4" selected>4 — smooth & soft</option>
+          <option value="5">5 — soft blobs</option>
+          <option value="6">6 — mushy</option>
+          <option value="7">7 — watery</option>
+        </select>
+      </div>
+      <div>
+        <label>Urgency</label>
+        <select id="urgency">
+          <option value="0">None</option>
+          <option value="1">Low</option>
+          <option value="2" selected>Normal</option>
+          <option value="3">High</option>
+          <option value="4">Emergency</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label>Effort / straining</label>
+        <select id="strain">
+          <option value="0">None</option>
+          <option value="1" selected>Low</option>
+          <option value="2">Moderate</option>
+          <option value="3">High</option>
+          <option value="4">Severe</option>
+        </select>
+      </div>
+      <div>
+        <label>Pain</label>
+        <select id="pain">
+          <option value="0" selected>None</option>
+          <option value="1">Mild</option>
+          <option value="2">Moderate</option>
+          <option value="3">High</option>
+          <option value="4">Severe</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Colour (optional)</label>
+    <select id="color">
+      <option value="">Not sure / not logging</option>
+      <option>Brown (normal)</option>
+      <option>Light brown</option>
+      <option>Dark</option>
+      <option>Greenish</option>
+      <option>Yellow / pale</option>
+      <option>Black / tarry</option>
+      <option>Red / blood-tinged</option>
+    </select>
+
+    <div class="pillrow">
+      <label class="pill"><input id="blood" type="checkbox"> Blood noticed</label>
+      <label class="pill"><input id="mucus" type="checkbox"> Mucus</label>
+      <label class="pill"><input id="incomplete" type="checkbox"> Felt incomplete</label>
+    </div>
+
+    <label>Notes (food, stress, meds, etc.)</label>
+    <textarea id="notes" placeholder="e.g., spicy food, low water, antibiotics, anxious day..."></textarea>
+
+    <div class="btnrow">
+      <button class="primary" id="addBtn">Add log</button>
+      <button class="ghost" id="quickBtn">Quick log (Type 4)</button>
+    </div>
+
+    <div class="btnrow">
+      <button class="danger" id="clearBtn">Clear all data</button>
+      <button class="ghost" id="exportBtn">Export JSON</button>
+    </div>
+
+    <p class="small">
+      ⚠️ If you repeatedly see <b>blood</b>, <b>black/tarry stool</b>, severe pain, fever, or ongoing diarrhea/constipation, consider speaking to a clinician.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Insights</h2>
+    <div class="statgrid" id="stats"></div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabList">List</button>
+      <button class="tab" id="tabCal">Calendar</button>
+    </div>
+
+    <div id="viewList">
+      <div class="list" id="list"></div>
+    </div>
+
+    <div id="viewCal" style="display:none">
+      <div class="small muted" id="calTitle"></div>
+      <div class="calendar" id="calendar"></div>
+    </div>
+
+    <div style="margin-top:12px" class="small">
+      Tip: On iPhone/Android you can “Add to Home Screen” to use it like an app.
+    </div>
+  </section>
+</main>
+
+<footer>
+  Made for you. Data stays on-device. Want a cloud sync / passcode / charts? Tell me and I’ll upgrade it.
+</footer>
+
+<script>
+  const KEY = "poo_tracker_logs_v1";
+
+  /** @typedef {{
+    id:string, ts:number, date:string, time:string,
+    bristol:number, urgency:number, strain:number, pain:number,
+    color:string, blood:boolean, mucus:boolean, incomplete:boolean,
+    notes:string
+  }} Log */
+
+  const $ = (id)=>document.getElementById(id);
+
+  const todayLocalISO = () => {
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth()+1).padStart(2,"0");
+    const dd = String(d.getDate()).padStart(2,"0");
+    return `${yyyy}-${mm}-${dd}`;
+  };
+  const nowTime = () => {
+    const d = new Date();
+    return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+  };
+
+  const load = () => {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); }
+    catch { return []; }
+  };
+  const save = (logs) => localStorage.setItem(KEY, JSON.stringify(logs));
+
+  const fmtDateTime = (log) => {
+    const d = new Date(log.ts);
+    return d.toLocaleString(undefined, {year:"numeric", month:"short", day:"2-digit", hour:"2-digit", minute:"2-digit"});
+  };
+
+  const severityClass = (log) => {
+    // simple heuristic: normal if Bristol 3-5 and no blood and low pain
+    const b = log.bristol;
+    const redflag = log.blood || (log.color && log.color.includes("Black")) || log.pain >= 3;
+    if (redflag) return "danger";
+    const ok = (b>=3 && b<=5) && log.pain<=1 && log.strain<=1;
+    if (ok) return "ok";
+    return "warn";
+  };
+
+  const addLog = (partial={}) => {
+    const date = partial.date ?? $("date").value;
+    const time = partial.time ?? $("time").value;
+
+    const d = new Date(`${date}T${time || "12:00"}`);
+    const log = {
+      id: crypto.randomUUID(),
+      ts: d.getTime(),
+      date,
+      time: time || "",
+      bristol: Number(partial.bristol ?? $("bristol").value),
+      urgency: Number(partial.urgency ?? $("urgency").value),
+      strain: Number(partial.strain ?? $("strain").value),
+      pain: Number(partial.pain ?? $("pain").value),
+      color: String(partial.color ?? $("color").value || ""),
+      blood: Boolean(partial.blood ?? $("blood").checked),
+      mucus: Boolean(partial.mucus ?? $("mucus").checked),
+      incomplete: Boolean(partial.incomplete ?? $("incomplete").checked),
+      notes: String(partial.notes ?? $("notes").value || "").trim(),
+    };
+
+    const logs = load();
+    logs.unshift(log);
+    save(logs);
+    render();
+    $("notes").value = "";
+  };
+
+  const removeLog = (id) => {
+    const logs = load().filter(l=>l.id!==id);
+    save(logs);
+    render();
+  };
+
+  const clearAll = () => {
+    if (!confirm("Clear all logs? This cannot be undone.")) return;
+    localStorage.removeItem(KEY);
+    render();
+  };
+
+  const exportJSON = () => {
+    const logs = load();
+    const blob = new Blob([JSON.stringify(logs,null,2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "poo-tracker-export.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const computeStats = (logs) => {
+    if (!logs.length) return {
+      total: 0, last7: 0, avgB: "-", streak: 0
+    };
+    const total = logs.length;
+
+    const now = Date.now();
+    const last7 = logs.filter(l => now - l.ts <= 7*24*3600*1000).length;
+
+    const avgB = (logs.reduce((s,l)=>s+l.bristol,0)/logs.length).toFixed(1);
+
+    // streak = consecutive days with at least one log ending today
+    const days = new Set(logs.map(l => l.date));
+    let streak = 0;
+    let cursor = new Date();
+    while (true) {
+      const yyyy = cursor.getFullYear();
+      const mm = String(cursor.getMonth()+1).padStart(2,"0");
+      const dd = String(cursor.getDate()).padStart(2,"0");
+      const key = `${yyyy}-${mm}-${dd}`;
+      if (days.has(key)) {
+        streak++;
+        cursor.setDate(cursor.getDate()-1);
+      } else break;
+    }
+
+    return { total, last7, avgB, streak };
+  };
+
+  const renderStats = (logs) => {
+    const s = computeStats(logs);
+    $("stats").innerHTML = `
+      <div class="stat"><div class="k">Total logs</div><div class="v">${s.total}</div></div>
+      <div class="stat"><div class="k">Last 7 days</div><div class="v">${s.last7}</div></div>
+      <div class="stat"><div class="k">Avg Bristol</div><div class="v">${s.avgB}</div></div>
+      <div class="stat"><div class="k">Day streak</div><div class="v">${s.streak}</div></div>
+    `;
+  };
+
+  const badge = (txt, cls="") => `<span class="badge ${cls}">${txt}</span>`;
+
+  const renderList = (logs) => {
+    if (!logs.length) {
+      $("list").innerHTML = `<div class="small muted">No logs yet. Add your first 💩 using the form.</div>`;
+      return;
+    }
+    $("list").innerHTML = logs.slice(0, 120).map(log => {
+      const sev = severityClass(log);
+      const sevLabel = sev==="ok" ? "Normal-ish" : (sev==="warn" ? "Noted" : "Flag");
+      const bcls = sev==="ok" ? "ok" : (sev==="warn" ? "warn" : "danger");
+      const flags = [];
+      if (log.blood) flags.push(badge("Blood", "danger"));
+      if (log.mucus) flags.push(badge("Mucus", "warn"));
+      if (log.incomplete) flags.push(badge("Incomplete", "warn"));
+      if (log.color) flags.push(badge(log.color));
+      flags.push(badge(`Bristol ${log.bristol}`));
+      flags.push(badge(`Urgency ${log.urgency}`));
+      flags.push(badge(`Strain ${log.strain}`));
+      flags.push(badge(`Pain ${log.pain}`));
+
+      return `
+        <div class="item">
+          <div class="itemtop">
+            <div>
+              <div style="font-weight:750">${sevLabel}</div>
+              <div class="meta">${fmtDateTime(log)}</div>
+            </div>
+            <div class="right">
+              <button class="iconbtn danger" title="Delete" onclick="window.__del('${log.id}')">Delete</button>
+            </div>
+          </div>
+          <div class="badges">
+            ${badge(sev==="ok"?"OK":"", bcls).replace('>OK<', sev==="ok" ? '>OK<' : '>')}
+            ${flags.join("")}
+          </div>
+          ${log.notes ? `<div class="small" style="margin-top:8px"><span class="muted">Notes:</span> ${escapeHtml(log.notes)}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+  };
+
+  const escapeHtml = (s) =>
+    s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+
+  const renderCalendar = (logs) => {
+    // current month calendar
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth(); // 0..11
+    const first = new Date(year, month, 1);
+    const startDay = (first.getDay() + 6) % 7; // make Monday=0
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+
+    const title = now.toLocaleString(undefined, {month:"long", year:"numeric"});
+    $("calTitle").textContent = title + " (dots show logs; green=normal, amber=noted, red=flag)";
+
+    const byDate = new Map();
+    for (const l of logs) {
+      if (!byDate.has(l.date)) byDate.set(l.date, []);
+      byDate.get(l.date).push(l);
+    }
+
+    const cells = [];
+    const totalCells = Math.ceil((startDay + daysInMonth)/7)*7;
+    for (let i=0;i<totalCells;i++){
+      const dayNum = i - startDay + 1;
+      if (dayNum < 1 || dayNum > daysInMonth) {
+        cells.push(`<div class="day" style="opacity:.35"><div class="d"> </div></div>`);
+        continue;
+      }
+      const dd = String(dayNum).padStart(2,"0");
+      const mm = String(month+1).padStart(2,"0");
+      const key = `${year}-${mm}-${dd}`;
+      const logsForDay = byDate.get(key) || [];
+      const dots = logsForDay.slice(0,10).map(l=>{
+        const sev = severityClass(l);
+        return `<span class="dot ${sev}"></span>`;
+      }).join("");
+
+      cells.push(`
+        <div class="day">
+          <div class="d">${dayNum}</div>
+          <div class="dotrow">${dots || `<span class="small muted">—</span>`}</div>
+        </div>
+      `);
+    }
+
+    $("calendar").innerHTML = cells.join("");
+  };
+
+  const setDefaults = () => {
+    $("date").value = todayLocalISO();
+    $("time").value = nowTime();
+  };
+
+  const render = () => {
+    const logs = load();
+    renderStats(logs);
+    renderList(logs);
+    renderCalendar(logs);
+  };
+
+  // Tabs
+  const setTab = (name) => {
+    const listOn = name === "list";
+    $("tabList").classList.toggle("active", listOn);
+    $("tabCal").classList.toggle("active", !listOn);
+    $("viewList").style.display = listOn ? "" : "none";
+    $("viewCal").style.display = listOn ? "none" : "";
+  };
+
+  // Events
+  $("addBtn").addEventListener("click", () => addLog());
+  $("quickBtn").addEventListener("click", () => addLog({
+    bristol: 4, urgency: 2, strain: 1, pain: 0, notes: ""
+  }));
+  $("clearBtn").addEventListener("click", clearAll);
+  $("exportBtn").addEventListener("click", exportJSON);
+  $("tabList").addEventListener("click", ()=>setTab("list"));
+  $("tabCal").addEventListener("click", ()=>setTab("cal"));
+
+  // Delete handler on window for inline onclick
+  window.__del = (id) => {
+    if (!confirm("Delete this log?")) return;
+    removeLog(id);
+  };
+
+  setDefaults();
+  render();
+</script>
+</body>
+</html>
